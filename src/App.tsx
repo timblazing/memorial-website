@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import ReactPlayer from 'react-player';
 import PhotoGrid from './components/PhotoGrid';
+import { ExternalLink } from 'lucide-react';
 
 export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -22,6 +24,16 @@ export default function App() {
   }, []);
 
   return (
+    <>
+    {/* Inject Umami Tracking Script */}
+    <Helmet>
+      <script
+        async
+        src="https://umami.blasinga.me/script.js"
+        data-website-id="b4e9cb59-6a75-4af6-9b3a-0ceb90a19e02"
+      ></script>
+    </Helmet>
+    
     <div className="h-screen flex items-center justify-center" style={{ backgroundColor: '#963F14' }}>
       <div className="w-full max-w-4xl p-4 flex flex-col items-center gap-4">
         <div className="relative w-full aspect-video rounded-3xl shadow-xl overflow-hidden [&_.react-player__play-icon]:text-white" style={{ maxHeight: '60vh' }}>
@@ -46,11 +58,21 @@ export default function App() {
             }}
           />
         </div>
-        <div className="text-center text-white text-lg">
-          Obituary can be found <a href="https://www.dignitymemorial.com/obituaries/del-city-ok/nina-blassingame-12217240" target="_blank" rel="noopener noreferrer" className="font-bold underline hover:text-slate-100 transition-colors">here</a>.
+        <div className="flex flex-row items-center gap-4">
+          <PhotoGrid />
+          <a
+            href="https://www.dignitymemorial.com/obituaries/del-city-ok/nina-blassingame-12217240"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 px-3 lg:px-6 py-2 lg:py-3 text-white rounded-lg transition-colors hover:opacity-85 min-w-[160px]"
+            style={{ backgroundColor: '#A9593CFF' }}
+          >
+            <ExternalLink className="w-5 h-5" />
+            Obituary
+          </a>
         </div>
-        <PhotoGrid />
       </div>
     </div>
+    </>
   );
 }

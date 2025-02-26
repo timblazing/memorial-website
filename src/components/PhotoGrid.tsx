@@ -7,7 +7,7 @@ import Thumbnails from "yet-another-react-lightbox/plugins/thumbnails";
 import Zoom from "yet-another-react-lightbox/plugins/zoom";
 import Download from "yet-another-react-lightbox/plugins/download";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
-import { Image } from 'lucide-react';
+import { Images } from 'lucide-react';
 
 // Get valid photo numbers (0-63, excluding 50 which is a .mov file)
 const VALID_PHOTO_NUMBERS = [
@@ -35,13 +35,13 @@ export default function PhotoGrid() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="w-full flex justify-center">
+    <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-6 py-3 text-white rounded-lg transition-colors hover:opacity-85"
+        className="flex items-center justify-center gap-2 px-3 lg:px-6 py-2 lg:py-3 text-white rounded-lg transition-colors hover:opacity-85 min-w-[160px]"
         style={{ backgroundColor: '#A9593CFF' }}
       >
-        <Image className="w-5 h-5" />
+        <Images className="w-5 h-5" />
         Photo Gallery
       </button>
 
@@ -56,6 +56,6 @@ export default function PhotoGrid() {
         zoom={{ maxZoomPixelRatio: 5 }}
         slideshow={{ delay: 5000 }}
       />
-    </div>
+    </>
   );
 }
