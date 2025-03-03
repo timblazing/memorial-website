@@ -4,8 +4,33 @@ import ReactPlayer from 'react-player';
 import PhotoGrid from './components/PhotoGrid';
 import { ExternalLink } from 'lucide-react';
 
+// Add TypeScript declaration for Umami
+declare global {
+  interface Window {
+    umami?: {
+      track: (eventName: string, eventData?: Record<string, unknown>) => void;
+    };
+  }
+}
+
 export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
+
+  // Track video play event
+  const handleVideoPlay = () => {
+    setIsPlaying(true);
+    // Track video play event with Umami
+    if (window.umami) {
+      window.umami.track('Video Play');
+    }
+  };
+
+  // Track button clicks
+  const trackButtonClick = (buttonName: string) => {
+    if (window.umami) {
+      window.umami.track(`${buttonName} Click`);
+    }
+  };
 
   // Preload video in background
   useEffect(() => {
@@ -46,8 +71,7 @@ export default function App() {
             light="/Thumbnail.webp"
             playing={isPlaying}
             playsinline={true}
-            preload="auto"
-            onClickPreview={() => setIsPlaying(true)}
+            onPlay={handleVideoPlay}
             config={{
               file: {
                 attributes: {
@@ -66,6 +90,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-2 px-3 lg:px-6 py-2 lg:py-3 text-white rounded-lg transition-colors hover:opacity-85 min-w-[160px]"
             style={{ backgroundColor: '#A9593CFF' }}
+            onClick={() => trackButtonClick('Obituary')}
           >
             <ExternalLink className="w-5 h-5" />
             Obituary
