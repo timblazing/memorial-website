@@ -55,7 +55,7 @@ export default function App() {
       <script
         async
         src="https://umami.blasinga.me/script.js"
-        data-website-id="17590675-aed5-442c-8cc0-78c6afd55282"
+        data-website-id="f9725440-c450-4c35-be44-a5074d551fb1"
       ></script>
     </Helmet>
     
