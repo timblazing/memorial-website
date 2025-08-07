@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
 import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen";
@@ -9,40 +9,101 @@ import Download from "yet-another-react-lightbox/plugins/download";
 import "yet-another-react-lightbox/plugins/thumbnails.css";
 import { Images } from 'lucide-react';
 
-// Get valid photo numbers (0-63, excluding 50 which is a .mov file)
-const VALID_PHOTO_NUMBERS = [
-  0, 1, 2, 3, 4,
-  10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
-  20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-  30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
-  40, 41, 42, 43, 44, 45, 46, 47, 48, 49,
-  51, 52, 53, 54, 55, 56, 57, 58, 59,
-  60, 61, 62, 63
-];
+const photoCache = new Map<string, boolean>();
 
-// Create photos array with the required format for lightbox
-const photos = VALID_PHOTO_NUMBERS.map((num) => {
-  // Special case for photo 63 which includes .heic in filename
-  const filename = num === 63 ? '63.heic' : num;
-  return {
-    src: `/photos/${filename}.webp`,
-    thumbnail: `/photos/${filename}-thumb.webp`,
-    download: `/photos/${filename}.jpg`, // High quality JPG for downloads
-  };
-});
+let cachedPhotos: Array<{ src: string }> | null = null;
+
+const loadImageAsync = (src: string): Promise<boolean> => {
+  if (photoCache.has(src)) {
+    return Promise.resolve(photoCache.get(src)!);
+  }
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      photoCache.set(src, true);
+      resolve(true);
+    };
+    img.onerror = () => {
+      photoCache.set(src, false);
+      resolve(false);
+    };
+    img.src = src;
+  });
+};
 
 export default function PhotoGrid() {
   const [isOpen, setIsOpen] = useState(false);
+  const [photos, setPhotos] = useState<Array<{ src: string }>>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const findPhotos = async () => {
+      if (cachedPhotos) {
+        setPhotos(cachedPhotos);
+        setLoading(false);
+        return;
+      }
+
+      const photoExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic', 'tiff'];
+      const foundPhotos: Array<{ src: string }> = [];
+      
+      const possiblePaths: string[] = [];
+      
+      for (let i = 0; i <= 100; i++) {
+        for (const ext of photoExtensions) {
+          possiblePaths.push(`/photos/${i}.${ext}`);
+        }
+      }
+      
+      const commonNames = ['photo', 'image', 'pic', 'picture', 'img', 'thumbnail'];
+      for (const name of commonNames) {
+        for (const ext of photoExtensions) {
+          possiblePaths.push(`/photos/${name}.${ext}`);
+        }
+      }
+      
+      const batchSize = 20;
+      for (let i = 0; i < possiblePaths.length; i += batchSize) {
+        const batch = possiblePaths.slice(i, i + batchSize);
+        const batchPromises = batch.map(async (path) => {
+          const exists = await loadImageAsync(path);
+          return exists ? path : null;
+        });
+        
+        const batchResults = await Promise.all(batchPromises);
+        batchResults.forEach(path => {
+          if (path) foundPhotos.push({ src: path });
+        });
+      }
+      
+      foundPhotos.sort((a, b) => {
+        const getNumber = (path: string) => {
+          const match = path.match(/\/(\d+)\./);
+          return match ? parseInt(match[1], 10) : 999999;
+        };
+        return getNumber(a.src) - getNumber(b.src);
+      });
+      
+      cachedPhotos = foundPhotos;
+      
+      setPhotos(foundPhotos);
+      setLoading(false);
+    };
+
+    findPhotos();
+  }, []);
 
   return (
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center justify-center gap-2 px-3 lg:px-6 py-2 lg:py-3 text-white rounded-lg transition-colors hover:opacity-85 min-w-[160px]"
-        style={{ backgroundColor: '#A9593CFF' }}
+        disabled={loading || photos.length === 0}
+        className="flex items-center justify-center gap-2 px-3 lg:px-6 py-2 lg:py-3 text-white rounded-lg transition-colors hover:opacity-85 min-w-[160px] disabled:opacity-50"
+        style={{ backgroundColor: '#13213b' }}
       >
         <Images className="w-5 h-5" />
-        Photo Gallery
+        {loading ? 'Loading Photos...' : `Photo Gallery (${photos.length})`}
       </button>
 
       <Lightbox
